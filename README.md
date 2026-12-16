@@ -1,6 +1,6 @@
 # Wedding RSVP Go backend
 
-A Go HTTP server for collecting wedding RSVPs, counting site visits, and showing a private admin dashboard. It is independent of the website editor and has not been deployed or connected to the guest pages. It uses SQLite and Argon2id password hashing.
+A Go HTTP server for collecting wedding RSVPs, counting site visits, and showing a private admin dashboard. The repository also includes the guest-site source and an updated ZIP with the browser form connector. The API is not deployed; the send button remains disabled until its real HTTPS address is configured. The server uses SQLite and Argon2id password hashing.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ chmod 700 data
 export ADMIN_INITIAL_PASSWORD='choose-your-own-long-password'
 export DB_PATH="$PWD/data/wedding.sqlite"
 export COOKIE_SECURE=false  # local HTTP only; use true with HTTPS
- go run .
+go run .
 ```
 
 The server listens on `:8080` by default. Open `http://localhost:8080/admin` to log in. The initial password must be at least 12 characters and is required only when creating the first admin record. It is stored as an Argon2id hash; after that, the database is authoritative. The dashboard supports changing the password.
@@ -28,6 +28,12 @@ GitHub can store this source and run tests, but GitHub Pages cannot run the Go s
 - `ALLOWED_ORIGINS` — exact HTTPS website origins, comma-separated if needed, with no paths and no wildcard, e.g. `https://your-site.example`.
 
 Use HTTPS, restrict and privately back up the SQLite file, and apply request-rate limits at the reverse proxy or host. Behind a proxy, configure it so the server receives the real client address; the app does not trust `X-Forwarded-For`.
+
+## Guest website
+
+The editable guest-page source is in `website/`. The updated `RSVP for wedding   (3).zip` contains the same connected form and its JavaScript client. Before use, replace the example `API_BASE` in `website/wedding-rsvp-basic/index.html` with the deployed Go service's HTTPS origin; the example address intentionally leaves the form disabled. Set `ALLOWED_ORIGINS` on the Go host to the exact HTTPS origin of the website. Setup details and front-end tests are in [`frontend/README.md`](frontend/README.md).
+
+The static website and Go API are separate pieces: hosting the ZIP or using GitHub Pages will not run the Go server or retain RSVP records. Do not invite guests to submit until the API is hosted and reachable.
 
 ## API and dashboard
 

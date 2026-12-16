@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e9">
+  <meta name="description" content="Wedding celebration details and RSVP information.">
+  <title>Wedding Celebration · RSVP</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Replace this with the Go service's HTTPS origin before enabling RSVPs.
+    // Use an empty string only when the site and API share the same origin.
+    window.RSVP_CONFIG = { API_BASE: 'https://your-go-service.example' };
+  </script>
+  <script src="./rsvp.js" defer></script>
+</head>
+
+<body>
+  <div class="page-wrap">
+
+    <!-- Page header -->
+    <header class="site-header">
+      <a class="brand-mark" href="#top" aria-label="Back to top">♡</a>
+      <p class="header-label">A CELEBRATION OF LOVE</p>
+      <a class="header-link" href="#links">THE DETAILS <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+
+      <!-- Welcome and wedding introduction -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> YOU’RE INVITED</p>
+          <h1 id="hero-title">Hannah De Vliegher<br><i>&amp;</i> Kenneth Arnold</h1>
+          <p class="hero-message">We’d love to celebrate<br>this beautiful day with you.</p>
+          <p class="event-line"><span>DATE TO ADD</span><b>·</b><span>PLACE TO ADD</span></p>
+          <a class="primary-button" href="#rsvp">RSVP HERE <span aria-hidden="true">↘</span></a>
+          <p class="hero-note">Kindly reply by <strong>2/8/2027</strong></p>
+        </div>
+        <figure class="hero-photo">
+          <img src="../wedding IMG .jpg">
+          <figcaption><span>WITH LOVE</span><span>AND A LITTLE MAGIC</span></figcaption>
+          <span class="photo-stamp" aria-hidden="true">♡</span>
+        </figure>
+      </section>
+
+      <!-- Quick links for guests -->
+      <section class="quick-links" id="links" aria-labelledby="links-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SAVE THIS LITTLE CORNER</p>
+            <h2 id="links-title">Everything in one place.</h2>
+          </div>
+          <p>All the useful details for our day, gathered here for you.</p>
+        </div>
+        <nav class="link-grid" aria-label="Wedding links">
+          <a class="link-card" href="#rsvp">
+            <span class="link-number">01</span>
+            <span class="link-copy">
+              <strong>RSVP</strong>
+              <small>Let us know if you’ll be there</small>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-card" href="#celebration">
+            <span class="link-number">02</span>
+            <span class="link-copy">
+              <strong>The celebration</strong>
+              <small>Date, time &amp; venue details</small>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-card" href="../travel.html">
+            <span class="link-number">03</span>
+            <span class="link-copy">
+              <strong>Travel &amp; stay</strong>
+              <small>Getting here and where to stay</small>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+          <a class="link-card" href="../registry.html">
+            <span class="link-number">04</span>
+            <span class="link-copy">
+              <strong>Our registry</strong>
+              <small>A little something, if you wish</small>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- Wedding details -->
+      <section class="info-grid" aria-label="Wedding details">
+        <article class="info-card" id="celebration">
+          <p class="eyebrow">02 / THE DAY</p>
+          <h2>The celebration</h2>
+          <dl>
+            <div>
+              <dt>When</dt>
+              <dd>February 22, 2027<br>Guests arrive at 11:00 AM<br>Ceremony at 11:30 AM</dd>
+            </div>
+            <div>
+              <dt>Where</dt>
+              <dd>Chief Hosa Lodge<br>27661 Genesee Lane<br>Golden, CO 80401<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Chief+Hosa+Lodge%2C+27661+Genesee+Lane%2C+Golden%2C+CO+80401" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></dd>
+            </div>
+          </dl>
+        </article>
+        <article class="info-card" id="travel">
+          <p class="eyebrow">03 / GETTING HERE</p>
+          <h2>Travel &amp; stay</h2>
+          <p>Explore nearby places to stay.</p>
+          <a class="placeholder-label" href="../travel.html">VIEW TRAVEL &amp; STAY ↗</a>
+        </article>
+        <article class="info-card" id="registry">
+          <p class="eyebrow">04 / A KIND THOUGHT</p>
+          <h2>Our registry</h2>
+          <p>Being there is the best gift. Add a registry link here if you’d like one.</p>
+          <a class="placeholder-label" href="../registry.html">VIEW OUR REGISTRY ↗</a>
+        </article>
+      </section>
+
+      <!-- RSVP form -->
+      <section class="rsvp-section" id="rsvp" aria-labelledby="rsvp-title">
+        <div class="rsvp-intro">
+          <p class="eyebrow">01 / PLEASE REPLY</p>
+          <h2 id="rsvp-title">Will you join us?</h2>
+          <p>We can’t wait to celebrate together. Please send one reply for each invitation.</p>
+          <div class="reply-deadline"><span class="deadline-heart">♡</span><span>PLEASE REPLY BY<br><strong>2/8/2027</strong></span></div>
+        </div>
+
+
+        <form class="rsvp-form" method="post" aria-describedby="form-status">
+          <label for="guest-name">Your Name <em aria-hidden="true">*</em></label>
+          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Full name" required>
+
+          <label for="guest-contact">Email or phone <em aria-hidden="true">*</em></label>
+          <input id="guest-contact" name="contact" type="text" autocomplete="on" maxlength="240" placeholder="How can we reach you?" required>
+
+          <fieldset>
+            <legend>Will you be able to attend? <em>*</em></legend>
+            <div class="choice-row">
+              <label class="choice"><input type="radio" name="attendance" value="yes" required><span>Joyfully accepts</span></label>
+              <label class="choice"><input type="radio" name="attendance" value="no"><span>Regretfully declines</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-attendance-details>
+            <legend>Number of guests, including you <em aria-hidden="true">*</em></legend>
+            <div class="choice-row">
+              <select id="guest-count" name="guest_count" required>
+                <option value="" selected disabled>Select a number</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div data-attendance-details>
+            <label for="additional-guests">Additional guest names <small>(optional)</small></label>
+            <textarea id="additional-guests" name="additional_guests" rows="3" maxlength="1000" placeholder="List names of guests joining you"></textarea>
+          </div>
+
+          <label for="guest-notes">Notes <small>(optional)</small></label>
+          <textarea id="guest-notes" name="notes" rows="3" maxlength="2000" placeholder="Share anything we should know"></textarea>
+
+          <button type="submit" class="submit-button" disabled>SEND RSVP <span aria-hidden="true">↗</span></button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true">RSVP submissions will be available once the Go API address is configured.</p>
+        </form>
+      </section>
+    </main>
+
+    <!-- Page footer -->
+  <footer class="site-footer"><span>MADE WITH LOVE</span><span class="footer-heart">♡</span><span>[YOUR WEDDING DATE]</span></footer>
+  </div>
+</body>
+
+</html>

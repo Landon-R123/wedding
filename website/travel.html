@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f0e9">
+  <meta name="description" content="Wedding travel and nearby hotel options for guests.">
+  <title>Travel &amp; Stay</title>
+  <style>
+    @charset "UTF-8";
+
+    :root {
+      color-scheme: light;
+      --paper: #f4f0e9;
+      --paper-deep: #ebe4d9;
+      --ink: #302b28;
+      --muted: #77706a;
+      --line: #d9d0c5;
+      --rose: #ad756c;
+      --white: #fffdf9;
+      --serif: "Iowan Old Style", "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--rose);
+      outline-offset: 4px;
+    }
+
+    .page-shell {
+      width: min(1160px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .topline {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #bcb0a3;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      font-family: var(--serif);
+      color: var(--rose);
+      font-size: 22px;
+    }
+
+    .topline-note,
+    .topline-link,
+    .eyebrow,
+    .event-meta,
+    .hero-image figcaption,
+    .side-note,
+    .footer {
+      font-size: 9px;
+      letter-spacing: .19em;
+      font-weight: 600;
+    }
+
+    .topline-note {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .topline-link {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topline-link span {
+      color: var(--rose);
+      font-size: 15px;
+    }
+
+    .hero {
+      min-height: 610px;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      align-items: center;
+      gap: 5.5%;
+      padding: 56px 0 72px;
+      position: relative;
+    }
+
+    .hero-copy {
+      padding: 20px 0 20px 6.5%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 19px;
+      color: var(--rose);
+    }
+
+    .eyebrow-line {
+      display: inline-block;
+      vertical-align: middle;
+      width: 27px;
+      height: 1px;
+      margin: 0 10px 3px 0;
+      background: var(--rose);
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(54px, 6.2vw, 82px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .98;
+      margin: 0 0 26px;
+    }
+
+    .ampersand {
+      color: var(--rose);
+      font-style: italic;
+      font-size: .82em;
+    }
+
+    .hero-subtitle {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.55;
+      color: #665d56;
+      margin: 0 0 28px;
+    }
+
+    .event-meta {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 0 33px;
+      font-size: 8px;
+    }
+
+    .event-meta i {
+      display: block;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-width: 160px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 18px;
+      border: 0;
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-dark {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .button-dark span {
+      font-size: 14px;
+      color: #dfb1a7;
+    }
+
+    .text-link {
+      font-size: 11px;
+      text-decoration: none;
+      color: #625a54;
+    }
+
+    .text-link span {
+      color: var(--rose);
+      margin-left: 5px;
+    }
+
+    .template-note {
+      max-width: 350px;
+      font-size: 10px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 25px 0 0;
+    }
+
+    .hero-image {
+      margin: 0;
+      height: 476px;
+      position: relative;
+      overflow: hidden;
+      background: var(--paper-deep);
+    }
+
+    .hero-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255, 255, 255, .42);
+      pointer-events: none;
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: 51% 49%;
+    }
+
+    .hero-image figcaption {
+      position: absolute;
+      bottom: 19px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: white;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+      font-size: 8px;
+    }
+
+    .side-note {
+      position: absolute;
+      writing-mode: vertical-rl;
+      right: -29px;
+      top: 112px;
+      color: #9a8d81;
+      font-size: 8px;
+    }
+
+    .rsvp-section {
+      border-top: 1px solid var(--line);
+      padding: 62px 7% 68px;
+      display: grid;
+      grid-template-columns: .78fr 1.22fr;
+      gap: 9%;
+      align-items: start;
+      scroll-margin-top: 20px;
+    }
+
+    .rsvp-heading {
+      position: sticky;
+      top: 30px;
+    }
+
+    .rsvp-heading .eyebrow {
+      margin-bottom: 13px;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: -.035em;
+      font-size: clamp(31px, 3.7vw, 46px);
+      margin: 0 0 14px;
+    }
+
+    .rsvp-heading>p:last-child {
+      max-width: 320px;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 16px;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .rsvp-form {
+      padding: 27px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 249, .68);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #4c4540;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+
+    .required {
+      color: var(--rose);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 13px;
+      border: 1px solid #d6ccc1;
+      border-radius: 0;
+      background: var(--white);
+      color: var(--ink);
+      font: 400 13px var(--sans);
+    }
+
+    .field input::placeholder {
+      color: #a59b92;
+    }
+
+    .field select {
+      appearance: auto;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid rgba(173, 117, 108, .42);
+      outline-offset: 1px;
+      border-color: var(--rose);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .contact-hint {
+      margin: 15px 0 18px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .submit-button {
+      min-width: 175px;
+    }
+
+    .submit-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .privacy-note {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin: 19px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .privacy-note span {
+      color: var(--rose);
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .form-status {
+      min-height: 19px;
+      margin-top: 14px;
+      color: #6d4b43;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .form-status.success {
+      color: #42664a;
+    }
+
+    .form-status.error {
+      color: #9b3f35;
+    }
+
+    .details-section {
+      border-top: 1px solid var(--line);
+      padding: 52px 7% 56px;
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 30px 8%;
+      align-items: start;
+    }
+
+    .details-section .eyebrow {
+      margin-bottom: 12px;
+    }
+
+    .details-section h2 {
+      margin-bottom: 0;
+      font-size: 36px;
+    }
+
+    .event-facts {
+      margin: 0;
+    }
+
+    .event-facts div {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .event-facts dt {
+      color: var(--muted);
+    }
+
+    .event-facts dd {
+      margin: 0;
+    }
+
+    .details-note {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 10px;
+      margin: -20px 0 0;
+    }
+
+    .footer {
+      min-height: 66px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .footer-heart {
+      font-family: var(--serif);
+      color: var(--rose);
+      font-size: 18px;
+    }
+
+    .travel-hero {
+      min-height: 480px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 6%;
+      padding: 48px 0 58px;
+    }
+
+    .travel-copy {
+      padding-left: 7%;
+    }
+
+    .travel-copy h1 {
+      margin-bottom: 22px;
+    }
+
+    .travel-image {
+      height: 390px;
+      margin: 0;
+      overflow: hidden;
+      background: var(--paper-deep);
+    }
+
+    .travel-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 53%;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+      padding: 0 0 32px;
+    }
+
+    .resource-card {
+      min-height: 250px;
+      padding: 27px 25px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 249, .55);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .resource-card .eyebrow {
+      margin-bottom: 14px;
+      font-size: 8px;
+    }
+
+    .resource-card h2 {
+      margin: 0 0 12px;
+      font-size: 31px;
+    }
+
+    .resource-card>p:not(.eyebrow) {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .resource-card-feature {
+      background: #e9ded5;
+      border-color: #e1d3c9;
+    }
+
+    .resource-link {
+      margin-top: auto;
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 14px;
+      border: 1px solid #cbb4a8;
+      color: #70534b;
+      text-decoration: none;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .resource-link span {
+      color: var(--rose);
+      font-size: 14px;
+    }
+
+    .resource-link:hover {
+      background: var(--white);
+    }
+
+    .placeholder-status {
+      margin: 0 0 30px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .placeholder-status code {
+      color: #70534b;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .back-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--rose);
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        width: min(100% - 36px, 540px);
+      }
+
+      .topline {
+        height: 66px;
+      }
+
+      .topline-note,
+      .topline-link {
+        font-size: 8px;
+      }
+
+      .hero {
+        min-height: unset;
+        grid-template-columns: 1fr;
+        gap: 29px;
+        padding: 34px 0 47px;
+      }
+
+      .hero-copy {
+        padding: 0 5px;
+        order: 2;
+      }
+
+      .hero-image {
+        height: clamp(260px, 74vw, 380px);
+        order: 1;
+      }
+
+      .hero-image img {
+        object-position: center 52%;
+      }
+
+      .side-note {
+        display: none;
+      }
+
+      .eyebrow {
+        font-size: 8px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-size: clamp(52px, 13vw, 70px);
+        margin-bottom: 19px;
+      }
+
+      .hero-subtitle {
+        font-size: 18px;
+        margin-bottom: 22px;
+      }
+
+      .event-meta {
+        margin-bottom: 25px;
+        font-size: 7px;
+      }
+
+      .template-note {
+        margin-top: 20px;
+      }
+
+      .rsvp-section {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 42px 5px 46px;
+      }
+
+      .rsvp-heading {
+        position: static;
+      }
+
+      .rsvp-heading>p:last-child {
+        margin-bottom: 9px;
+      }
+
+      .rsvp-form {
+        padding: 20px 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .field-wide {
+        grid-column: auto;
+      }
+
+      .details-section {
+        grid-template-columns: 1fr;
+        gap: 21px;
+        padding: 42px 5px 45px;
+      }
+
+      .details-section h2 {
+        font-size: 31px;
+      }
+
+      .details-note {
+        grid-column: auto;
+        margin: -9px 0 0;
+      }
+
+      .travel-hero {
+        min-height: unset;
+        grid-template-columns: 1fr;
+        gap: 23px;
+        padding: 34px 0 38px;
+      }
+
+      .travel-copy {
+        padding: 0 5px;
+      }
+
+      .travel-image {
+        height: clamp(240px, 70vw, 340px);
+      }
+
+      .resource-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 0 5px 25px;
+      }
+
+      .resource-card {
+        min-height: 205px;
+        padding: 23px;
+      }
+
+      .placeholder-status {
+        margin: 0 5px 28px;
+      }
+
+      .footer {
+        min-height: 60px;
+        font-size: 7px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
+    }
+
+
+    /* Confirmed venue and guest travel details */
+    .event-facts dd {
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .guest-info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+      padding: 0 0 22px;
+    }
+
+    .guest-info-grid .resource-card {
+      min-height: 0;
+    }
+
+    .travel-venue-card .venue-address {
+      display: grid;
+      gap: 3px;
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-style: normal;
+      line-height: 1.55;
+    }
+
+    .venue-address strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .event-timing {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .event-timing strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .venue-map-link {
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .registry-card .resource-link {
+      width: 100%;
+    }
+
+    .stay-section {
+      margin: 0 0 32px;
+      padding: 27px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 249, .55);
+      scroll-margin-top: 18px;
+    }
+
+    .hotel-policy-note {
+      margin: 0 0 28px;
+      padding: 13px 17px;
+      border: 1px solid #bd978d;
+      background: #fbf4ef;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .hotel-policy-note strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .stay-heading {
+      margin-bottom: 20px;
+    }
+
+    .stay-heading .eyebrow {
+      margin-bottom: 11px;
+      font-size: 8px;
+    }
+
+    .stay-heading h2 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .stay-heading>p:last-child {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .hotel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .hotel-card {
+      min-width: 0;
+      padding: 21px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hotel-card-top-pick {
+      border-color: #bd978d;
+      background: #fbf4ef;
+    }
+
+    .hotel-pick-label {
+      margin: 0 0 12px;
+      color: var(--rose);
+      font-size: 8px;
+      font-weight: 650;
+      letter-spacing: .13em;
+      line-height: 1.5;
+    }
+
+    .hotel-card h3 {
+      margin: 0 0 12px;
+      font: 400 22px/1.16 var(--serif);
+      letter-spacing: -.02em;
+    }
+
+    .hotel-meta {
+      margin: 0 0 11px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .hotel-meta strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .hotel-address {
+      display: block;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 10px;
+      font-style: normal;
+      line-height: 1.55;
+    }
+
+    .hotel-description {
+      flex: 1;
+      margin: 0 0 17px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .hotel-rate {
+      margin: 0 0 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .hotel-rate strong {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .hotel-rate span {
+      color: var(--muted);
+    }
+
+    .hotel-booking-link {
+      width: 100%;
+      min-height: 40px;
+      margin-top: auto;
+      padding: 11px 12px;
+      border: 1px solid #cbb4a8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      color: #70534b;
+      text-decoration: none;
+      font-size: 8px;
+      font-weight: 650;
+      letter-spacing: .08em;
+    }
+
+    .hotel-booking-link:hover {
+      background: var(--paper);
+    }
+
+    .hotel-booking-link span {
+      color: var(--rose);
+      font-size: 13px;
+    }
+
+    .budget-options {
+      margin-top: 30px;
+    }
+
+    .budget-options>h3 {
+      margin: 0 0 7px;
+      font: 400 25px/1.2 var(--serif);
+      letter-spacing: -.02em;
+    }
+
+    .budget-intro {
+      max-width: 720px;
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .hotel-source-note {
+      margin: 19px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .hotel-source-note a {
+      color: #70534b;
+    }
+
+    @media (max-width: 760px) {
+      .guest-info-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 0 5px 18px;
+      }
+
+      .stay-section {
+        margin-bottom: 25px;
+        padding: 21px 18px;
+      }
+
+      .hotel-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .hotel-card {
+        padding: 20px;
+      }
+
+      .hotel-card h3 {
+        font-size: 21px;
+      }
+
+      .hotel-policy-note {
+        margin-bottom: 23px;
+        padding: 12px 13px;
+      }
+
+      .stay-heading h2 {
+        font-size: 29px;
+      }
+    }
+
+  </style>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const hint = document.getElementById("placeholder-status");
+      for (const link of document.querySelectorAll("[data-placeholder-link]")) {
+        link.addEventListener("click", (event) => {
+          if (link.getAttribute("href") === "#") {
+            event.preventDefault();
+            hint.textContent = "This is a placeholder. Replace its href in travel.html with your destination link.";
+          }
+        });
+      }
+
+    });
+
+  </script>
+</head>
+
+<body>
+  <main class="page-shell">
+
+    <!-- Page header and navigation -->
+    <header class="topline">
+      <a class="mark" href="wedding-rsvp-basic/index.html" aria-label="Back to RSVP home"><span>♡</span></a>
+      <p class="topline-note">TRAVEL · STAY</p>
+      <a class="topline-link" href="wedding-rsvp-basic/index.html#rsvp">BACK TO RSVP <span aria-hidden="true">↗</span></a>
+    </header>
+
+
+    <!-- Travel page introduction -->
+    <section class="travel-hero" aria-labelledby="travel-title">
+      <div class="travel-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A FEW HELPFUL DETAILS</p>
+        <h1 id="travel-title">Travel <span class="ampersand">&amp;</span> stay</h1>
+        <p class="hero-subtitle">Nearby places to stay for our celebration.</p>
+      </div>
+      <figure class="travel-image">
+        <img src="wedding-rsvp-basic/assets/hero.jpg" alt="Soft blush and ivory flowers on a table">
+      </figure>
+    </section>
+
+
+
+
+    <!-- Nearby hotel options -->
+    <section class="stay-section" id="stay" aria-labelledby="stay-title">
+      <p class="hotel-policy-note"><strong>Hotel note:</strong> We are not reserving or paying for hotel room blocks, so guests should arrange and pay for their own accommodations.</p>
+      <div class="stay-heading">
+        <p class="eyebrow">PLACES TO STAY</p>
+        <h2 id="stay-title">Nearby hotels</h2>
+        <p>Compare nearby options for your visit to Chief Hosa Lodge.</p>
+      </div>
+
+      <div class="hotel-grid" aria-label="Nearby hotel recommendations">
+        <article class="hotel-card hotel-card-top-pick">
+          <p class="hotel-pick-label">TOP PICK · CLOSEST OF THESE OPTIONS</p>
+          <h3>Comfort Suites Golden West on Evergreen Parkway</h3>
+          <p class="hotel-meta"><strong>4.5 / 5</strong> · 98 Trip.com reviews<br><span>About 1.4 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">29300 U.S. Highway 40<br>Evergreen, CO 80439</address>
+          <p class="hotel-description">A mountain-style all-suite stay with complimentary hot breakfast and an indoor heated pool.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=2930005&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1444737700&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="hotel-card">
+          <p class="hotel-pick-label">GOLDEN · HIGHEST RATED</p>
+          <h3>The Eddy Taproom &amp; Hotel</h3>
+          <p class="hotel-meta"><strong>4.8 / 5</strong> · 100 Trip.com reviews<br><span>About 5.1 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">1640 8th St<br>Golden, CO 80401</address>
+          <p class="hotel-description">A 49-room hotel with mountain views, a taproom, rooftop patios, and guest firepits.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=71913897&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1642754635&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="hotel-card">
+          <p class="hotel-pick-label">DOWNTOWN GOLDEN</p>
+          <h3>Table Mountain Inn</h3>
+          <p class="hotel-meta"><strong>4.6 / 5</strong> · 102 Trip.com reviews<br><span>About 5.7 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">1310 Washington Ave<br>Golden, CO 80401</address>
+          <p class="hotel-description">A Southwestern-style boutique hotel in historic Golden, with 74 rooms and an on-site Grill &amp; Cantina.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=2543072&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1682183570&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="hotel-card">
+          <p class="hotel-pick-label">BREAKFAST &amp; INDOOR POOL</p>
+          <h3>Fairfield Inn &amp; Suites Denver West/Federal Center</h3>
+          <p class="hotel-meta"><strong>4.5 / 5</strong> · 109 Trip.com reviews<br><span>About 9.7 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">140 South Union Boulevard<br>Lakewood, CO 80228</address>
+          <p class="hotel-description">Breakfast is included, and the hotel has an indoor pool and whirlpool. A non-refundable booking option was listed.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=29995655&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1811183708&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="hotel-card">
+          <p class="hotel-pick-label">BREAKFAST INCLUDED</p>
+          <h3>Hampton Inn Denver-West/Golden</h3>
+          <p class="hotel-meta"><strong>4.1 / 5</strong> · 101 Trip.com reviews<br><span>About 6.5 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">17150 W. Colfax Avenue<br>Golden, CO 80401</address>
+          <p class="hotel-description">Breakfast for two is included. A free-cancellation rate was also listed; check the booking page for current terms.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=2245605&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1329789129&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="hotel-card">
+          <p class="hotel-pick-label">DINING &amp; OUTDOOR EXTRAS</p>
+          <h3>Origin Red Rocks, a Wyndham Hotel</h3>
+          <p class="hotel-meta"><strong>4.4 / 5</strong> · 105 Trip.com reviews<br><span>About 5.7 miles from Chief Hosa Lodge</span></p>
+          <address class="hotel-address">18485 W. Colfax Avenue<br>Golden, CO 80401</address>
+          <p class="hotel-description">Its on-site Nomad Taqueria + Beer Garden, complimentary parking, and free mountain bikes make it a distinctive Golden stay. No breakfast is included in the listed rate; a free-cancellation option was also listed.</p>
+          <a class="hotel-booking-link" href="https://us.trip.com/hotels/detail?hotelid=15835024&amp;checkIn=2027-02-21&amp;checkOut=2027-02-22&amp;adult=2&amp;children=0&amp;crn=1&amp;display=inctotal&amp;showtotalamt=1&amp;highlight=1485902071&amp;locale=en-US&amp;curr=USD&amp;allianceid=10726717&amp;sid=332285605" target="_blank" rel="noopener noreferrer">CHECK DATES &amp; BOOK <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+
+      <p class="hotel-source-note">Trip.com supplied the ratings, review counts, distances, and prefilled booking links (checked Dec. 13, 2026). New hotel descriptions summarize the official <a href="https://www.marriott.com/en-us/hotels/denfw-fairfield-inn-and-suites-denver-west-federal-center/overview/" target="_blank" rel="noopener noreferrer">Marriott</a>, <a href="https://www.hilton.com/en/hotels/dengdhx-hampton-denver-west-golden/" target="_blank" rel="noopener noreferrer">Hilton</a>, and <a href="https://www.originhotel.com/hotels/red-rocks/about" target="_blank" rel="noopener noreferrer">Origin Red Rocks</a> pages. Room availability and booking terms may change; guests can verify current details on each booking page. All six hotel options remain in this unpublished draft.</p>
+    </section>
+
+
+
+    <!-- Page footer -->
+    <footer class="footer">
+      <a class="back-link" href="wedding-rsvp-basic/index.html">← BACK TO RSVP</a><span class="footer-heart">♡</span><span>WITH LOVE</span>
+    </footer>
+  </main>
+</body>
+
+</html>

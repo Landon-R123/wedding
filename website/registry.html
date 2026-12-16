@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e9">
+  <meta name="description" content="Wedding registry information for guests.">
+  <title>Our Registry · Wedding Celebration</title>
+  <link rel="stylesheet" href="wedding-rsvp-basic/styles.css">
+  <style>
+    .registry-main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 68px 0 90px;
+    }
+
+    .registry-main h1 {
+      margin-bottom: 24px;
+    }
+
+    .registry-intro {
+      color: var(--muted);
+      font: 20px/1.6 var(--serif);
+      max-width: 610px;
+    }
+
+    .registry-box {
+      margin-top: 38px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      background: #fffdf960;
+    }
+
+    .registry-box h2 {
+      font-size: 29px;
+      margin-bottom: 14px;
+    }
+
+    .registry-box p:not(.eyebrow) {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .registry-box .placeholder-label {
+      margin-top: 8px;
+      font-size: 9px;
+    }
+
+    @media (max-width: 760px) {
+      .registry-main {
+        padding: 44px 3px 60px;
+      }
+
+      .registry-box {
+        padding: 23px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="page-wrap">
+
+    <!-- Page header and navigation -->
+    <header class="site-header">
+      <a class="brand-mark" href="wedding-rsvp-basic/index.html" aria-label="Back to wedding home">♡</a>
+      <p class="header-label">A CELEBRATION OF LOVE</p>
+      <a class="header-link" href="wedding-rsvp-basic/index.html">BACK TO HOME <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <!-- Registry information -->
+    <main class="registry-main">
+      <p class="eyebrow">04 / A KIND THOUGHT</p>
+      <h1>Our registry</h1>
+      <p class="registry-intro">Being there is the best gift. Thank you for celebrating with us.</p>
+
+      <!-- Registry links -->
+      <div class="registry-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px;">
+      <section class="registry-box" aria-labelledby="registry-title">
+        <p class="eyebrow">WITH LOVE</p>
+        <h2 id="registry-title">A little something, if you wish</h2>
+        <p>Our registry link will be added here.</p>
+        <!-- REGISTRY 1 LINK: replace the # inside href below with your registry URL -->
+        <a class="placeholder-label" href="https://www.amazon.com/wedding/guest-view/7AJN721L75WQ" target="_blank" rel="noopener noreferrer">AMAZON REGISTRY </a>
+      </section>
+      <section class="registry-box" aria-labelledby="registry-title-2">
+        <p class="eyebrow">WITH LOVE</p>
+        <h2 id="registry-title-2">Another little something</h2>
+        <p>Our second registry link will be added here.</p>
+        <!-- REGISTRY 2 LINK: replace the # inside href below with your registry URL -->
+        <a class="placeholder-label" href="#" target="_blank" rel="noopener noreferrer">REGISTRY 2 LINK TO ADD</a>
+      </section>
+      </div>
+    </main>
+
+    <!-- Page footer -->
+    <footer class="site-footer"><span>MADE WITH LOVE</span><span class="footer-heart">♡</span><a href="wedding-rsvp-basic/index.html">BACK TO HOME</a></footer>
+  </div>
+</body>
+
+</html>
