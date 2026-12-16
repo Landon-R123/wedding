@@ -14,18 +14,22 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	_ "github.com/jackc/pgx/v5/stdlib"
+	_ "github.com/tursodatabase/libsql-client-go/libsql"
 	"golang.org/x/crypto/argon2"
 	_ "modernc.org/sqlite"
+	turso "turso.tech/database/tursogo-serverless"
 )
 
 type Config struct {
-	DBPath, AdminPassword string
-	AllowedOrigins        []string
-	SecureCookies         bool
+	DBPath, DBDriver, DBURL, DBToken, AdminPassword string
+	AllowedOrigins                                  []string
+	SecureCookies                                   bool
 }
 type App struct {
 	db       *sql.DB
@@ -64,8 +68,12 @@ func main() {
 		log.Fatal(err)
 	}
 	defer app.db.Close()
-	log.Printf("RSVP backend listening on %s", env("ADDR", ":8080"))
-	log.Fatal(http.ListenAndServe(env("ADDR", ":8080"), app.routes()))
+	addr, err := listenAddr()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("RSVP backend listening on %s", addr)
+	log.Fatal(http.ListenAndServe(addr, app.routes()))
 }
 func loadConfig() (Config, error) {
 	p := os.Getenv("ADMIN_INITIAL_PASSWORD")
@@ -80,13 +88,34 @@ func loadConfig() (Config, error) {
 			origins = append(origins, s)
 		}
 	}
-	return Config{DBPath: env("DB_PATH", "wedding.sqlite"), AdminPassword: p, AllowedOrigins: origins, SecureCookies: env("COOKIE_SECURE", "true") != "false"}, nil
+	driver := env("DB_DRIVER", "sqlite")
+	if driver != "sqlite" && driver != "tursogo-serverless" && driver != "libsql" && driver != "postgres" {
+		return Config{}, fmt.Errorf("DB_DRIVER must be sqlite, tursogo-serverless, libsql, or postgres")
+	}
+	dbURL := os.Getenv("TURSO_DATABASE_URL")
+	if driver == "postgres" {
+		dbURL = os.Getenv("DATABASE_URL")
+	}
+	return Config{DBPath: env("DB_PATH", "wedding.sqlite"), DBDriver: driver, DBURL: dbURL, DBToken: os.Getenv("TURSO_AUTH_TOKEN"), AdminPassword: p, AllowedOrigins: origins, SecureCookies: env("COOKIE_SECURE", "true") != "false"}, nil
 }
 func env(k, d string) string {
 	if v := os.Getenv(k); v != "" {
 		return v
 	}
 	return d
+}
+func listenAddr() (string, error) {
+	if addr := os.Getenv("ADDR"); addr != "" {
+		return addr, nil
+	}
+	if p := os.Getenv("PORT"); p != "" {
+		n, err := strconv.Atoi(p)
+		if err != nil || n < 1 || n > 65535 {
+			return "", fmt.Errorf("PORT must be a TCP port from 1 to 65535")
+		}
+		return ":" + p, nil
+	}
+	return ":8080", nil
 }
 func mustRandom() string {
 	b := make([]byte, 32)
@@ -96,7 +125,7 @@ func mustRandom() string {
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 func newApp(c Config) (*App, error) {
-	db, e := sql.Open("sqlite", c.DBPath)
+	db, e := openDatabase(c)
 	if e != nil {
 		return nil, e
 	}
@@ -109,13 +138,85 @@ func newApp(c Config) (*App, error) {
 	a.tpl = template.Must(template.New("admin").Parse(adminTemplate))
 	return a, nil
 }
+func openDatabase(c Config) (*sql.DB, error) {
+	driver := c.DBDriver
+	if driver == "" {
+		driver = "sqlite"
+	}
+	switch driver {
+	case "sqlite":
+		return sql.Open("sqlite", c.DBPath)
+	case "postgres":
+		if c.DBURL == "" {
+			return nil, errors.New("DATABASE_URL is required for postgres")
+		}
+		return sql.Open("pgx", c.DBURL)
+	case "tursogo-serverless":
+		if c.DBURL == "" || c.DBToken == "" {
+			return nil, errors.New("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required for tursogo-serverless")
+		}
+		return sql.OpenDB(turso.NewConnector(c.DBURL, c.DBToken)), nil
+	case "libsql":
+		if c.DBURL == "" || c.DBToken == "" {
+			return nil, errors.New("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required for libsql")
+		}
+		u, err := url.Parse(c.DBURL)
+		if err != nil || u.Scheme == "" || u.Host == "" {
+			return nil, errors.New("TURSO_DATABASE_URL must be a valid remote database URL")
+		}
+		q := u.Query()
+		q.Set("authToken", c.DBToken)
+		u.RawQuery = q.Encode()
+		return sql.Open("libsql", u.String())
+	default:
+		return nil, fmt.Errorf("unsupported database driver %q", driver)
+	}
+}
+func (a *App) sql(query string) string {
+	if a.cfg.DBDriver != "postgres" {
+		return query
+	}
+	var b strings.Builder
+	n := 0
+	for _, r := range query {
+		if r == '?' {
+			n++
+			b.WriteString(fmt.Sprintf("$%d", n))
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func attendingValue(attending bool) int {
+	if attending {
+		return 1
+	}
+	return 0
+}
+
 func (a *App) init() error {
-	_, e := a.db.Exec(`PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS rsvps(id INTEGER PRIMARY KEY, name TEXT NOT NULL, contact TEXT NOT NULL, attending INTEGER NOT NULL, guest_count INTEGER NOT NULL, additional_guests TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOT NULL); CREATE TABLE IF NOT EXISTS browsers(id TEXT PRIMARY KEY, first_seen TEXT NOT NULL, pageviews INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS admin(id INTEGER PRIMARY KEY CHECK(id=1), password_hash TEXT NOT NULL);`)
-	if e != nil {
-		return e
+	statements := []string{
+		`CREATE TABLE IF NOT EXISTS rsvps(id INTEGER PRIMARY KEY, name TEXT NOT NULL, contact TEXT NOT NULL, attending INTEGER NOT NULL, guest_count INTEGER NOT NULL, additional_guests TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS browsers(id TEXT PRIMARY KEY, first_seen TEXT NOT NULL, pageviews INTEGER NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS admin(id INTEGER PRIMARY KEY CHECK(id=1), password_hash TEXT NOT NULL)`,
+	}
+	if a.cfg.DBDriver == "postgres" {
+		statements[0] = `CREATE TABLE IF NOT EXISTS rsvps(id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, name TEXT NOT NULL, contact TEXT NOT NULL, attending INTEGER NOT NULL, guest_count INTEGER NOT NULL, additional_guests TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOT NULL)`
+	}
+	if a.cfg.DBDriver == "" || a.cfg.DBDriver == "sqlite" {
+		if _, e := a.db.Exec("PRAGMA journal_mode=WAL"); e != nil {
+			return e
+		}
+	}
+	for _, statement := range statements {
+		if _, e := a.db.Exec(statement); e != nil {
+			return e
+		}
 	}
 	var n int
-	e = a.db.QueryRow("SELECT COUNT(*) FROM admin").Scan(&n)
+	e := a.db.QueryRow("SELECT COUNT(*) FROM admin").Scan(&n)
 	if e != nil {
 		return e
 	}
@@ -127,7 +228,7 @@ func (a *App) init() error {
 		if e != nil {
 			return e
 		}
-		_, e = a.db.Exec("INSERT INTO admin(id,password_hash) VALUES(1,?)", h)
+		_, e = a.db.Exec(a.sql("INSERT INTO admin(id,password_hash) VALUES(1,?)"), h)
 		return e
 	}
 	return nil
@@ -158,6 +259,7 @@ func verifyPassword(p, h string) bool {
 }
 func (a *App) routes() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", a.healthz)
 	mux.HandleFunc("/api/rsvp", a.rsvp)
 	mux.HandleFunc("/api/visit", a.visit)
 	mux.HandleFunc("/admin", a.admin)
@@ -165,6 +267,18 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("/admin/logout", a.logout)
 	mux.HandleFunc("/admin/password", a.password)
 	return a.security(mux)
+}
+func (a *App) healthz(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		jsonErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if err := a.db.Ping(); err != nil {
+		jsonErr(w, http.StatusServiceUnavailable, "not ready")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
 func (a *App) security(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -225,7 +339,7 @@ func (a *App) rsvp(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, e.Error())
 		return
 	}
-	_, e := a.db.Exec("INSERT INTO rsvps(name,contact,attending,guest_count,additional_guests,notes,created_at) VALUES(?,?,?,?,?,?,?)", v.Name, v.Contact, v.Attending, v.GuestCount, v.AdditionalGuests, v.Notes, time.Now().UTC().Format(time.RFC3339))
+	_, e := a.db.Exec(a.sql("INSERT INTO rsvps(name,contact,attending,guest_count,additional_guests,notes,created_at) VALUES(?,?,?,?,?,?,?)"), v.Name, v.Contact, attendingValue(v.Attending), v.GuestCount, v.AdditionalGuests, v.Notes, time.Now().UTC().Format(time.RFC3339))
 	if e != nil {
 		jsonErr(w, 500, "We couldn't save your RSVP. Please try again.")
 		return
@@ -294,7 +408,7 @@ func (a *App) visit(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, "visitor_id must be an opaque 16–128 character browser identifier.")
 		return
 	}
-	_, e := a.db.Exec(`INSERT INTO browsers(id,first_seen,pageviews) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET pageviews=pageviews+1`, id, time.Now().UTC().Format(time.RFC3339))
+	_, e := a.db.Exec(a.sql(`INSERT INTO browsers(id,first_seen,pageviews) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET pageviews=browsers.pageviews+1`), id, time.Now().UTC().Format(time.RFC3339))
 	if e != nil {
 		jsonErr(w, 500, "We couldn't record this visit.")
 		return
@@ -468,7 +582,7 @@ func (a *App) password(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not change password", 500)
 		return
 	}
-	if _, e = a.db.Exec("UPDATE admin SET password_hash=? WHERE id=1", nh); e != nil {
+	if _, e = a.db.Exec(a.sql("UPDATE admin SET password_hash=? WHERE id=1"), nh); e != nil {
 		http.Error(w, "Could not change password", 500)
 		return
 	}

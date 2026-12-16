@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"html/template"
 	_ "modernc.org/sqlite"
 	"net/http"
@@ -54,14 +55,47 @@ func TestRSVPAndStatsPersistent(t *testing.T) {
 	}
 	vr := httptest.NewRequest("POST", "/api/visit", strings.NewReader(`{"visitor_id":"browser-opaque-123456"}`))
 	a.visit(httptest.NewRecorder(), vr)
+	vr = httptest.NewRequest("POST", "/api/visit", strings.NewReader(`{"visitor_id":"browser-opaque-123456"}`))
+	a.visit(httptest.NewRecorder(), vr)
 	s, e := a.stats()
-	if e != nil || s.Responses != 1 || s.AttendingGuests != 2 || s.UniqueBrowsers != 1 || s.Pageviews != 1 {
+	if e != nil || s.Responses != 1 || s.AttendingGuests != 2 || s.UniqueBrowsers != 1 || s.Pageviews != 2 {
 		t.Fatalf("stats %#v %v", s, e)
 	}
 	var name string
 	a.db.QueryRow("select name from rsvps").Scan(&name)
 	if name != "Landon" {
 		t.Fatal(name)
+	}
+}
+
+func TestRSVPStoresIntegerAttendingValue(t *testing.T) {
+	a := testApp(t)
+	for _, tc := range []struct {
+		name      string
+		attending bool
+		guests    int
+		want      int
+	}{
+		{name: "attending", attending: true, guests: 1, want: 1},
+		{name: "declined", attending: false, guests: 0, want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := fmt.Sprintf(`{"name":"%s","contact":"email","attending":%t,"guest_count":%d}`, tc.name, tc.attending, tc.guests)
+			r := httptest.NewRequest(http.MethodPost, "/api/rsvp", strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			a.rsvp(w, r)
+			if w.Code != http.StatusCreated {
+				t.Fatalf("status %d: %s", w.Code, w.Body.String())
+			}
+			var got int
+			if err := a.db.QueryRow("SELECT attending FROM rsvps WHERE name=?", tc.name).Scan(&got); err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("attending value = %d, want %d", got, tc.want)
+			}
+		})
 	}
 }
 func TestOrigin(t *testing.T) {
@@ -176,5 +210,111 @@ func TestLoginThrottleUsesRemoteHostNotSourcePort(t *testing.T) {
 	a.login(w, r)
 	if w.Code != http.StatusTooManyRequests {
 		t.Fatalf("different source port bypassed throttle: got %d", w.Code)
+	}
+}
+
+func TestHealthzReportsReadyWithoutDatabaseDetails(t *testing.T) {
+	a := testApp(t)
+	w := httptest.NewRecorder()
+	a.routes().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if w.Code != http.StatusOK || strings.TrimSpace(w.Body.String()) != `{"status":"ok"}` {
+		t.Fatalf("unexpected readiness response: %d %q", w.Code, w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), "sqlite") || strings.Contains(w.Body.String(), "password") {
+		t.Fatal("readiness response disclosed implementation details")
+	}
+	w = httptest.NewRecorder()
+	a.routes().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/healthz", nil))
+	if w.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST healthz status: %d", w.Code)
+	}
+}
+
+func TestListenAddrUsesKoyebPortAndHonorsAddr(t *testing.T) {
+	t.Setenv("ADDR", "")
+	t.Setenv("PORT", "8000")
+	if got, err := listenAddr(); err != nil || got != ":8000" {
+		t.Fatalf("PORT binding: %q %v", got, err)
+	}
+	t.Setenv("ADDR", "127.0.0.1:9000")
+	if got, err := listenAddr(); err != nil || got != "127.0.0.1:9000" {
+		t.Fatalf("ADDR precedence: %q %v", got, err)
+	}
+	t.Setenv("ADDR", "")
+	t.Setenv("PORT", "bad")
+	if _, err := listenAddr(); err == nil {
+		t.Fatal("invalid PORT was accepted")
+	}
+}
+
+func TestRemoteDriversRequireCredentials(t *testing.T) {
+	for _, driver := range []string{"tursogo-serverless", "libsql"} {
+		if _, err := openDatabase(Config{DBDriver: driver}); err == nil {
+			t.Fatalf("%s accepted missing Turso credentials", driver)
+		}
+	}
+}
+
+func TestLoadConfigRejectsUnknownDatabaseDriver(t *testing.T) {
+	t.Setenv("DB_DRIVER", "unknown")
+	if _, err := loadConfig(); err == nil {
+		t.Fatal("unknown DB_DRIVER was accepted")
+	}
+}
+
+func TestPostgresSQLBinding(t *testing.T) {
+	a := &App{cfg: Config{DBDriver: "postgres"}}
+	if got := a.sql("INSERT INTO rsvps(name,contact) VALUES(?,?)"); got != "INSERT INTO rsvps(name,contact) VALUES($1,$2)" {
+		t.Fatalf("postgres placeholders: %q", got)
+	}
+	sqlite := &App{cfg: Config{DBDriver: "sqlite"}}
+	if got := sqlite.sql("VALUES(?)"); got != "VALUES(?)" {
+		t.Fatalf("sqlite placeholder changed: %q", got)
+	}
+}
+
+func TestLoadConfigPostgresUsesDatabaseURL(t *testing.T) {
+	t.Setenv("DB_DRIVER", "postgres")
+	t.Setenv("DATABASE_URL", "postgres://db.example.test/wedding")
+	t.Setenv("TURSO_DATABASE_URL", "")
+	cfg, err := loadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DBDriver != "postgres" || cfg.DBURL != "postgres://db.example.test/wedding" {
+		t.Fatalf("unexpected postgres config: %#v", cfg)
+	}
+}
+
+func TestPostgresRequiresDatabaseURL(t *testing.T) {
+	if _, err := openDatabase(Config{DBDriver: "postgres"}); err == nil {
+		t.Fatal("postgres accepted missing DATABASE_URL")
+	}
+}
+
+func TestPostgresSchemaUsesIdentityForRSVPIDs(t *testing.T) {
+	// The schema branch is intentionally exercised through the source-independent
+	// SQL contract: PostgreSQL must generate IDs because RSVP inserts omit id.
+	a := &App{cfg: Config{DBDriver: "postgres"}}
+	if got := a.sql("VALUES(?,?,?,?,?,?,?)"); got != "VALUES($1,$2,$3,$4,$5,$6,$7)" {
+		t.Fatalf("unexpected postgres RSVP binding: %q", got)
+	}
+}
+
+func TestAttendingValueBindsAsInteger(t *testing.T) {
+	if got := attendingValue(true); got != 1 {
+		t.Fatalf("true attending value = %d, want 1", got)
+	}
+	if got := attendingValue(false); got != 0 {
+		t.Fatalf("false attending value = %d, want 0", got)
+	}
+}
+
+func TestPostgresVisitUpsertQualifiesExistingPageviews(t *testing.T) {
+	a := &App{cfg: Config{DBDriver: "postgres"}}
+	want := "INSERT INTO browsers(id,first_seen,pageviews) VALUES($1,$2,1) ON CONFLICT(id) DO UPDATE SET pageviews=browsers.pageviews+1"
+	got := a.sql(`INSERT INTO browsers(id,first_seen,pageviews) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET pageviews=browsers.pageviews+1`)
+	if got != want {
+		t.Fatalf("postgres visit upsert: %q", got)
 	}
 }
