@@ -10,51 +10,57 @@
   <link rel="stylesheet" href="wedding-rsvp-basic/styles.css">
   <style>
     .registry-main {
-      max-width: 780px;
+      max-width: 48.75rem;
       margin: 0 auto;
-      padding: 68px 0 90px;
+      padding: 4.25rem 0 5.625rem;
     }
 
     .registry-main h1 {
-      margin-bottom: 24px;
+      margin-bottom: 1.5rem;
     }
 
     .registry-intro {
       color: var(--muted);
-      font: 20px/1.6 var(--serif);
-      max-width: 610px;
+      font: 1.25rem/1.6 var(--serif);
+      max-width: 38.125rem;
     }
 
     .registry-box {
-      margin-top: 38px;
-      padding: 30px;
-      border: 1px solid var(--line);
+      margin-top: 2.375rem;
+      padding: 1.875rem;
+      border: 0.0625rem solid var(--line);
       background: #fffdf960;
     }
 
+    .registry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+      gap: 1.5rem;
+    }
+
     .registry-box h2 {
-      font-size: 29px;
-      margin-bottom: 14px;
+      font-size: 1.8125rem;
+      margin-bottom: 0.875rem;
     }
 
     .registry-box p:not(.eyebrow) {
       color: var(--muted);
-      font-size: 13px;
+      font-size: 0.8125rem;
       line-height: 1.7;
     }
 
     .registry-box .placeholder-label {
-      margin-top: 8px;
-      font-size: 9px;
+      margin-top: 0.5rem;
+      font-size: 0.5625rem;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 48rem) {
       .registry-main {
-        padding: 44px 3px 60px;
+        padding: 2.75rem 0.1875rem 3.75rem;
       }
 
       .registry-box {
-        padding: 23px;
+        padding: 1.4375rem;
       }
     }
 
@@ -79,7 +85,7 @@
       <p class="registry-intro">Our registry will be linked below.</p>
 
       <!-- Registry links -->
-      <div class="registry-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px;">
+      <div class="registry-grid">
       <section class="registry-box" aria-label="Amazon registry">
         <a class="placeholder-label" href="https://www.amazon.com/wedding/guest-view/7AJN721L75WQ" target="_blank" rel="noopener noreferrer">AMAZON REGISTRY </a>
       </section>
