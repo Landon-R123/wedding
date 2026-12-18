@@ -43,13 +43,17 @@
     if (attending && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 20)) {
       throw new Error('Please choose a valid number of guests.');
     }
+    var additionalGuests = attending && typeof values.additional_guests === 'string' ? values.additional_guests.trim() : '';
+    if (attending && guestCount > 1 && !additionalGuests) {
+      throw new Error('Please list the names of your additional guests.');
+    }
 
     return {
       name: name,
       contact: contact,
       attending: attending,
       guest_count: guestCount,
-      additional_guests: attending && typeof values.additional_guests === 'string' ? values.additional_guests.trim() : '',
+      additional_guests: additionalGuests,
       notes: typeof values.notes === 'string' ? values.notes.trim() : ''
     };
   }
@@ -66,6 +70,8 @@
     var status = form.querySelector('#form-status');
     var button = form.querySelector('button[type="submit"]');
     var count = form.querySelector('[name="guest_count"]');
+    var additionalGuestNames = form.querySelector('[name="additional_guests"]');
+    var additionalGuestRequiredMark = form.querySelector('[data-additional-guest-required-mark]');
     var detailGroups = form.querySelectorAll('[data-attendance-details]');
     var config = apiConfig(win.RSVP_CONFIG || {}, win.location.origin);
     var complete = false;
@@ -90,8 +96,13 @@
         count.required = attending;
         if (!attending) count.value = '';
       }
+      var countValue = count ? Number(count.value) : 0;
+      var requiresAdditionalNames = attending && Number.isInteger(countValue) && countValue > 1;
+      if (additionalGuestNames) additionalGuestNames.required = requiresAdditionalNames;
+      if (additionalGuestRequiredMark) additionalGuestRequiredMark.hidden = !requiresAdditionalNames;
     }
 
+    if (count) count.addEventListener('change', updateAttendanceFields);
     Array.prototype.forEach.call(form.querySelectorAll('input[name="attendance"]'), function (radio) {
       radio.addEventListener('change', updateAttendanceFields);
     });

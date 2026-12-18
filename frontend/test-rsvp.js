@@ -33,6 +33,22 @@ assert.deepEqual(buildPayload({
 
 assert.deepEqual(buildPayload({
   name: 'Guest Name',
+  contact: 'guest@example.org',
+  attendance: 'yes',
+  guest_count: '1',
+  additional_guests: '',
+  notes: ''
+}), {
+  name: 'Guest Name',
+  contact: 'guest@example.org',
+  attending: true,
+  guest_count: 1,
+  additional_guests: '',
+  notes: ''
+});
+
+assert.deepEqual(buildPayload({
+  name: 'Guest Name',
   contact: '555-0100',
   attendance: 'no',
   guest_count: '10',
@@ -52,7 +68,9 @@ for (const input of [
   { name: 'x', contact: ' ', attendance: 'yes', guest_count: '1' },
   { name: 'x', contact: 'y', attendance: '', guest_count: '1' },
   { name: 'x', contact: 'y', attendance: 'yes', guest_count: '0' },
-  { name: 'x', contact: 'y', attendance: 'yes', guest_count: '21' }
+  { name: 'x', contact: 'y', attendance: 'yes', guest_count: '21' },
+  { name: 'x', contact: 'y', attendance: 'yes', guest_count: '2', additional_guests: '' },
+  { name: 'x', contact: 'y', attendance: 'yes', guest_count: '2', additional_guests: '   ' }
 ]) {
   assert.throws(() => buildPayload(input), Error);
 }
@@ -63,12 +81,18 @@ function makeForm() {
   const fields = {
     name: { value: '  Guest Name  ', disabled: false },
     contact: { value: ' guest@example.org ', disabled: false },
-    guest_count: { value: '2', disabled: false, required: false },
-    additional_guests: { value: ' Other Guest ', disabled: false },
+    guest_count: {
+      value: '2',
+      disabled: false,
+      required: false,
+      addEventListener(name, handler) { if (name === 'change') this.changeHandler = handler; }
+    },
+    additional_guests: { value: ' Other Guest ', disabled: false, required: false },
     notes: { value: ' Dietary note ', disabled: false }
   };
-  const yes = { value: 'yes', checked: true, addEventListener() {} };
-  const no = { value: 'no', checked: false, addEventListener() {} };
+  const requiredMark = { hidden: true };
+  const yes = { value: 'yes', checked: true, addEventListener(name, handler) { if (name === 'change') this.changeHandler = handler; } };
+  const no = { value: 'no', checked: false, addEventListener(name, handler) { if (name === 'change') this.changeHandler = handler; } };
   const radios = [yes, no];
   const groups = [
     { hidden: false, querySelectorAll() { return [fields.guest_count]; } },
@@ -79,6 +103,7 @@ function makeForm() {
     querySelector(selector) {
       if (selector === '#form-status') return status;
       if (selector === 'button[type="submit"]') return button;
+      if (selector === '[data-additional-guest-required-mark]') return requiredMark;
       if (selector === '[name="name"]') return fields.name;
       if (selector === '[name="contact"]') return fields.contact;
       if (selector === '[name="guest_count"]') return fields.guest_count;
@@ -100,13 +125,15 @@ function makeForm() {
       Object.values(fields).forEach((field) => { field.value = ''; });
     }
   };
-  return { form, status, button, fields, groups, listeners };
+  return { form, status, button, fields, groups, listeners, requiredMark, yes, no };
 }
 
 async function run() {
   const html = fs.readFileSync(path.join(__dirname, '../website/wedding-rsvp-basic/index.html'), 'utf8');
   assert.match(html, /<script src="\.\/rsvp\.js" defer><\/script>/);
   assert.match(html, /name="additional_guests"/);
+  assert.match(html, /required for parties of 2\+/i);
+  assert.doesNotMatch(html, /Additional guest names <small>\(optional\)<\/small>/);
   assert.match(html, /name="notes"/);
   assert.match(html, /name="attendance" value="yes"/);
   assert.match(html, /type="submit" class="submit-button" disabled/);
@@ -127,6 +154,17 @@ async function run() {
   assert.equal(fake.button.disabled, false);
   assert.equal(fake.groups[0].hidden, false);
   assert.equal(fake.fields.guest_count.disabled, false);
+  assert.equal(fake.fields.additional_guests.required, true);
+  assert.equal(fake.requiredMark.hidden, false);
+
+  fake.fields.guest_count.value = '1';
+  fake.fields.guest_count.changeHandler();
+  assert.equal(fake.fields.additional_guests.required, false);
+  assert.equal(fake.requiredMark.hidden, true);
+  fake.fields.guest_count.value = '2';
+  fake.fields.guest_count.changeHandler();
+  assert.equal(fake.fields.additional_guests.required, true);
+  assert.equal(fake.requiredMark.hidden, false);
 
   fake.listeners.submit({ preventDefault() {} });
   await new Promise((resolve) => setTimeout(resolve, 0));
