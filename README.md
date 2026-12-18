@@ -16,7 +16,7 @@ export COOKIE_SECURE=false  # local HTTP only; use true with HTTPS
 go run .
 ```
 
-The server listens on `:8080` by default. `ADDR` takes precedence when set; otherwise a numeric `PORT` (as supplied by hosts such as Koyeb) is used. Open `http://localhost:8080/admin` to log in. The initial password must be at least 12 characters and is required only when creating the first admin record. It is stored as an Argon2id hash; after that, the database is authoritative. The dashboard supports changing the password.
+The server listens on `:8080` by default. `ADDR` takes precedence when set; otherwise a numeric `PORT` (as supplied by hosts such as Koyeb) is used. Open `http://localhost:8080/admin` to log in. The initial password must be at least 12 characters and is required only when creating the first admin record. It is stored as an Argon2id hash; after that, the database is authoritative. The dashboard supports changing the password and removing a single RSVP submission with an explicit confirmation step; deleting one duplicate leaves the guest’s other submissions intact.
 
 ## Hosting
 
@@ -64,7 +64,7 @@ Guest count must be 1–20 when attending, and exactly zero for a decline. Name 
 
 `POST /api/visit` accepts `{ "visitor_id": "<random opaque 16–128 character ID>" }`. The browser should generate and retain a random ID in local storage; do not use names, email, phone, or IP address for this. Unique-browser totals are approximate and page views count accepted requests. No RSVP data is stored in browser local storage.
 
-`GET /admin` shows all responses and totals: responses, acceptances, declines, total guests attending, approximate unique browsers, and page views. It includes password change and logout. Login is `POST /admin/login` with a form field named `password`. Password changes require the current password and a new password of at least 12 characters; they invalidate all sessions. Admin responses use `Cache-Control: no-store`.
+`GET /admin` shows all responses and totals: responses, acceptances, declines, total guests attending, approximate unique browsers, and page views. It includes password change, logout, and confirmed deletion of individual RSVP submissions. Delete a duplicate using the action on that row; only that one response is removed. Login is `POST /admin/login` with a form field named `password`. Password changes require the current password and a new password of at least 12 characters; they invalidate all sessions. Admin responses use `Cache-Control: no-store`.
 
 ## Operational limits
 

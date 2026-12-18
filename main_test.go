@@ -139,6 +139,72 @@ func TestPasswordChange(t *testing.T) {
 	_ = json.Valid
 }
 
+func TestDeleteRSVPRequiresCSRFAndConfirmationAndDeletesOnlyOneSubmission(t *testing.T) {
+	a := testApp(t)
+	insert := func(name, contact string) int64 {
+		t.Helper()
+		result, err := a.db.Exec("INSERT INTO rsvps(name,contact,attending,guest_count,additional_guests,notes,created_at) VALUES(?,?,?,?,?,?,?)", name, contact, 1, 1, "", "", time.Now().UTC().Format(time.RFC3339))
+		if err != nil {
+			t.Fatal(err)
+		}
+		id, err := result.LastInsertId()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	duplicateID := insert("Guest", "guest@example.test")
+	keepID := insert("Guest", "guest@example.test")
+	sessionID := "delete-session"
+	csrf := "delete-csrf"
+	a.sessions[sessionID] = session{expires: time.Now().Add(time.Hour), csrf: csrf}
+	post := func(form url.Values) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodPost, "/admin/rsvp/delete", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.AddCookie(&http.Cookie{Name: "admin_session", Value: sessionID})
+		w := httptest.NewRecorder()
+		a.routes().ServeHTTP(w, r)
+		return w
+	}
+	adminRequest := httptest.NewRequest(http.MethodGet, "/admin", nil)
+	adminRequest.AddCookie(&http.Cookie{Name: "admin_session", Value: sessionID})
+	adminResponse := httptest.NewRecorder()
+	a.routes().ServeHTTP(adminResponse, adminRequest)
+	if adminResponse.Code != http.StatusOK || !strings.Contains(adminResponse.Body.String(), "Delete submission") || !strings.Contains(adminResponse.Body.String(), `value="`+strconv.FormatInt(duplicateID, 10)+`"`) {
+		t.Fatalf("dashboard did not render a row-specific delete action: %d %s", adminResponse.Code, adminResponse.Body.String())
+	}
+
+	badCSRF := post(url.Values{"id": {strconv.FormatInt(duplicateID, 10)}, "csrf": {"wrong"}})
+	if badCSRF.Code != http.StatusForbidden {
+		t.Fatalf("bad CSRF returned status %d", badCSRF.Code)
+	}
+	confirmation := post(url.Values{"id": {strconv.FormatInt(duplicateID, 10)}, "csrf": {csrf}})
+	if confirmation.Code != http.StatusOK || !strings.Contains(confirmation.Body.String(), "guest@example.test") || !strings.Contains(confirmation.Body.String(), "Other submissions from the same guest will remain") {
+		t.Fatalf("confirmation response was unexpected: %d %s", confirmation.Code, confirmation.Body.String())
+	}
+	var count int
+	if err := a.db.QueryRow("SELECT COUNT(*) FROM rsvps").Scan(&count); err != nil || count != 2 {
+		t.Fatalf("confirmation step changed records: count=%d err=%v", count, err)
+	}
+
+	deleted := post(url.Values{"id": {strconv.FormatInt(duplicateID, 10)}, "csrf": {csrf}, "confirm_delete": {"yes"}})
+	if deleted.Code != http.StatusSeeOther || deleted.Header().Get("Location") != "/admin" {
+		t.Fatalf("delete returned status %d, location %q", deleted.Code, deleted.Header().Get("Location"))
+	}
+	if err := a.db.QueryRow("SELECT COUNT(*) FROM rsvps").Scan(&count); err != nil || count != 1 {
+		t.Fatalf("delete left count=%d err=%v", count, err)
+	}
+	var remainingID int64
+	if err := a.db.QueryRow("SELECT id FROM rsvps").Scan(&remainingID); err != nil || remainingID != keepID {
+		t.Fatalf("remaining submission id=%d, want %d (err=%v)", remainingID, keepID, err)
+	}
+	stats, err := a.stats()
+	if err != nil || stats.Responses != 1 || stats.AttendingGuests != 1 {
+		t.Fatalf("stats not updated after deletion: %#v err=%v", stats, err)
+	}
+}
+
 func TestPersistentSQLiteAcrossReopen(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "rsvp.sqlite")

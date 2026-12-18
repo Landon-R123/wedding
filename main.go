@@ -44,6 +44,7 @@ type session struct {
 	csrf    string
 }
 type RSVP struct {
+	ID               int64  `json:"-"`
 	Name             string `json:"name"`
 	Contact          string `json:"contact"`
 	Attending        bool   `json:"attending"`
@@ -266,6 +267,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("/admin/login", a.login)
 	mux.HandleFunc("/admin/logout", a.logout)
 	mux.HandleFunc("/admin/password", a.password)
+	mux.HandleFunc("/admin/rsvp/delete", a.deleteRSVP)
 	return a.security(mux)
 }
 func (a *App) healthz(w http.ResponseWriter, r *http.Request) {
@@ -505,7 +507,7 @@ func (a *App) admin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not load dashboard", http.StatusInternalServerError)
 		return
 	}
-	rows, e := a.db.Query("SELECT name,contact,attending,guest_count,additional_guests,notes FROM rsvps ORDER BY id DESC")
+	rows, e := a.db.Query("SELECT id,name,contact,attending,guest_count,additional_guests,notes FROM rsvps ORDER BY id DESC")
 	if e != nil {
 		http.Error(w, "Could not load dashboard", http.StatusInternalServerError)
 		return
@@ -515,7 +517,7 @@ func (a *App) admin(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var v RSVP
 		var at int
-		if e := rows.Scan(&v.Name, &v.Contact, &at, &v.GuestCount, &v.AdditionalGuests, &v.Notes); e != nil {
+		if e := rows.Scan(&v.ID, &v.Name, &v.Contact, &at, &v.GuestCount, &v.AdditionalGuests, &v.Notes); e != nil {
 			http.Error(w, "Could not load dashboard", http.StatusInternalServerError)
 			return
 		}
@@ -528,6 +530,69 @@ func (a *App) admin(w http.ResponseWriter, r *http.Request) {
 	}
 	a.tpl.Execute(w, adminPage{st, rs, s.csrf})
 }
+func (a *App) deleteRSVP(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		jsonErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	s, ok := a.auth(r)
+	if !ok {
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		return
+	}
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid deletion request", http.StatusBadRequest)
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(s.csrf), []byte(r.FormValue("csrf"))) != 1 {
+		http.Error(w, "CSRF validation failed", http.StatusForbidden)
+		return
+	}
+	id, err := strconv.ParseInt(strings.TrimSpace(r.FormValue("id")), 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, "Invalid RSVP ID", http.StatusBadRequest)
+		return
+	}
+	if r.FormValue("confirm_delete") != "yes" {
+		var target struct {
+			ID      int64
+			Name    string
+			Contact string
+			CSRF    string
+		}
+		target.CSRF = s.csrf
+		err := a.db.QueryRow(a.sql("SELECT id,name,contact FROM rsvps WHERE id=?"), id).Scan(&target.ID, &target.Name, &target.Contact)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "Could not load RSVP", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := deleteConfirmTpl.Execute(w, target); err != nil {
+			http.Error(w, "Could not render confirmation", http.StatusInternalServerError)
+		}
+		return
+	}
+	result, err := a.db.Exec(a.sql("DELETE FROM rsvps WHERE id=?"), id)
+	if err != nil {
+		http.Error(w, "Could not delete RSVP", http.StatusInternalServerError)
+		return
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		http.Error(w, "Could not confirm RSVP deletion", http.StatusInternalServerError)
+		return
+	}
+	if count == 0 {
+		http.NotFound(w, r)
+		return
+	}
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
 func (a *App) stats() (Stats, error) {
 	var s Stats
 	e := a.db.QueryRow("SELECT COUNT(*),COALESCE(SUM(attending),0),COALESCE(SUM(CASE WHEN attending=0 THEN 1 ELSE 0 END),0),COALESCE(SUM(CASE WHEN attending=1 THEN guest_count ELSE 0 END),0) FROM rsvps").Scan(&s.Responses, &s.AttendingResponses, &s.DeclinedResponses, &s.AttendingGuests)
@@ -594,4 +659,8 @@ func (a *App) password(w http.ResponseWriter, r *http.Request) {
 }
 
 const loginPage = `<!doctype html><meta name="viewport" content="width=device-width"><title>Admin login</title><h1>Wedding RSVP admin</h1><form method="post" action="/admin/login"><label>Password <input type="password" name="password" required></label><button>Log in</button></form>`
-const adminTemplate = `<!doctype html><meta name="viewport" content="width=device-width"><title>RSVP dashboard</title><style>body{font:16px system-ui;margin:1rem;max-width:1100px}table{border-collapse:collapse;width:100%;display:block;overflow:auto}td,th{border:1px solid #ddd;padding:.5rem;text-align:left;vertical-align:top}td{white-space:pre-wrap}section{display:flex;gap:.7rem;flex-wrap:wrap}article{border:1px solid #ddd;padding:.7rem}form{margin-top:1.5rem;display:grid;gap:.5rem;max-width:30rem}button{padding:.5rem 1rem}</style><h1>Wedding RSVP dashboard</h1><section><article><b>{{.Stats.Responses}}</b><br>responses</article><article><b>{{.Stats.AttendingResponses}}</b><br>attending</article><article><b>{{.Stats.AttendingGuests}}</b><br>attending guests</article><article><b>{{.Stats.DeclinedResponses}}</b><br>declined</article><article><b>{{.Stats.UniqueBrowsers}}</b><br>unique browsers</article><article><b>{{.Stats.Pageviews}}</b><br>pageviews</article></section><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Log out</button></form><h2>Submissions</h2><table><tr><th>Name</th><th>Contact</th><th>Attending</th><th>Guests</th><th>Additional guests</th><th>Notes</th></tr>{{range .RSVPs}}<tr><td>{{.Name}}</td><td>{{.Contact}}</td><td>{{if .Attending}}Yes{{else}}No{{end}}</td><td>{{.GuestCount}}</td><td>{{.AdditionalGuests}}</td><td>{{.Notes}}</td></tr>{{else}}<tr><td colspan="6">No submissions yet.</td></tr>{{end}}</table><h2>Change password</h2><form method="post" action="/admin/password"><input type="hidden" name="csrf" value="{{.CSRF}}"><label>Current password <input type="password" name="current_password" required></label><label>New password <input type="password" name="new_password" minlength="12" required></label><button>Change password</button></form>`
+const deleteConfirmTemplate = `<!doctype html><meta name="viewport" content="width=device-width"><title>Confirm RSVP deletion</title><style>body{font:16px system-ui;margin:1rem;max-width:40rem}button{padding:.6rem 1rem}</style><main><h1>Delete this RSVP submission?</h1><p>This permanently removes only the submission from <strong>{{.Name}}</strong> ({{.Contact}}). Other submissions from the same guest will remain.</p><form method="post" action="/admin/rsvp/delete"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="confirm_delete" value="yes"><button type="submit">Confirm deletion</button></form><p><a href="/admin">Cancel</a></p></main>`
+
+var deleteConfirmTpl = template.Must(template.New("delete-confirm").Parse(deleteConfirmTemplate))
+
+const adminTemplate = `<!doctype html><meta name="viewport" content="width=device-width"><title>RSVP dashboard</title><style>body{font:16px system-ui;margin:1rem;max-width:1100px}table{border-collapse:collapse;width:100%;display:block;overflow:auto}td,th{border:1px solid #ddd;padding:.5rem;text-align:left;vertical-align:top}td{white-space:pre-wrap}section{display:flex;gap:.7rem;flex-wrap:wrap}article{border:1px solid #ddd;padding:.7rem}form{margin-top:1.5rem;display:grid;gap:.5rem;max-width:30rem}button{padding:.5rem 1rem}</style><h1>Wedding RSVP dashboard</h1><section><article><b>{{.Stats.Responses}}</b><br>responses</article><article><b>{{.Stats.AttendingResponses}}</b><br>attending</article><article><b>{{.Stats.AttendingGuests}}</b><br>attending guests</article><article><b>{{.Stats.DeclinedResponses}}</b><br>declined</article><article><b>{{.Stats.UniqueBrowsers}}</b><br>unique browsers</article><article><b>{{.Stats.Pageviews}}</b><br>pageviews</article></section><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Log out</button></form><h2>Submissions</h2><p>Delete a duplicate by removing only that one submission. Each deletion requires confirmation.</p><table><tr><th>Name</th><th>Contact</th><th>Attending</th><th>Guests</th><th>Additional guests</th><th>Notes</th><th>Actions</th></tr>{{range .RSVPs}}<tr><td>{{.Name}}</td><td>{{.Contact}}</td><td>{{if .Attending}}Yes{{else}}No{{end}}</td><td>{{.GuestCount}}</td><td>{{.AdditionalGuests}}</td><td>{{.Notes}}</td><td><form method="post" action="/admin/rsvp/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}"><button type="submit">Delete submission</button></form></td></tr>{{else}}<tr><td colspan="7">No submissions yet.</td></tr>{{end}}</table><h2>Change password</h2><form method="post" action="/admin/password"><input type="hidden" name="csrf" value="{{.CSRF}}"><label>Current password <input type="password" name="current_password" required></label><label>New password <input type="password" name="new_password" minlength="12" required></label><button>Change password</button></form>`
