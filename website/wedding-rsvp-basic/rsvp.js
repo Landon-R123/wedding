@@ -33,7 +33,10 @@
     var name = typeof values.name === 'string' ? values.name.trim() : '';
     var contact = typeof values.contact === 'string' ? values.contact.trim() : '';
     if (!name) throw new Error('Please enter your name.');
-    if (!contact) throw new Error('Please enter an email address or phone number.');
+    if (!contact) throw new Error('Please enter your email address.');
+    if (!/^[^\s@]+@[^\s@]+(?:\.[^\s@]+)+$/.test(contact)) {
+      throw new Error('Please enter a valid email address.');
+    }
     if (values.attendance !== 'yes' && values.attendance !== 'no') {
       throw new Error('Please choose whether you can attend.');
     }

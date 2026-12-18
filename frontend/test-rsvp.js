@@ -49,14 +49,14 @@ assert.deepEqual(buildPayload({
 
 assert.deepEqual(buildPayload({
   name: 'Guest Name',
-  contact: '555-0100',
+  contact: 'guest@example.org',
   attendance: 'no',
   guest_count: '10',
   additional_guests: 'Should be omitted',
   notes: ''
 }), {
   name: 'Guest Name',
-  contact: '555-0100',
+  contact: 'guest@example.org',
   attending: false,
   guest_count: 0,
   additional_guests: '',
@@ -66,6 +66,9 @@ assert.deepEqual(buildPayload({
 for (const input of [
   { name: '', contact: 'x', attendance: 'yes', guest_count: '1' },
   { name: 'x', contact: ' ', attendance: 'yes', guest_count: '1' },
+  { name: 'x', contact: '555-0100', attendance: 'no' },
+  { name: 'x', contact: 'not-an-email', attendance: 'no' },
+  { name: 'x', contact: 'guest@', attendance: 'no' },
   { name: 'x', contact: 'y', attendance: '', guest_count: '1' },
   { name: 'x', contact: 'y', attendance: 'yes', guest_count: '0' },
   { name: 'x', contact: 'y', attendance: 'yes', guest_count: '21' },
@@ -134,6 +137,9 @@ async function run() {
   assert.match(html, /name="additional_guests"/);
   assert.match(html, /required for parties of 2\+/i);
   assert.doesNotMatch(html, /Additional guest names <small>\(optional\)<\/small>/);
+  assert.match(html, /<label for="guest-contact">Email <em aria-hidden="true">\*<\/em><\/label>/);
+  assert.match(html, /id="guest-contact" name="contact" type="email" autocomplete="email" maxlength="240" placeholder="Email address" required/);
+  assert.doesNotMatch(html, /Email or phone|How can we reach you\?/);
   assert.match(html, /name="notes"/);
   assert.match(html, /name="attendance" value="yes"/);
   assert.match(html, /type="submit" class="submit-button" disabled/);
