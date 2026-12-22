@@ -7,6 +7,9 @@
   <meta name="description" content="Wedding celebration details and RSVP information.">
   <title>Wedding Celebration · RSVP</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rsvp-form.css">
+  <script>window.RSVP_CONFIG = { API_BASE: 'https://wedding-rsvp-api-4f44b661.reverhost.com' };</script>
+  <script src="./rsvp.js" defer></script>
 </head>
 <body>
   <div class="page-wrap">
@@ -74,13 +77,51 @@
           <div class="reply-deadline"><span class="deadline-heart">♡</span><span>PLEASE REPLY BY<br><strong>2/8/2027</strong></span></div>
         </div>
 
-        <div class="rsvp-card" aria-labelledby="rsvp-card-title">
-          <p class="eyebrow">A LITTLE NOTE FROM YOU</p>
-          <h3 id="rsvp-card-title">Send your reply</h3>
-          <p class="rsvp-card-copy">The short RSVP form asks for your name and contact, whether you can attend, your guest count, any additional guest names, and optional notes.</p>
-          <a class="primary-button rsvp-form-button" href="https://docs.google.com/forms/d/e/1FAIpQLSdCDrNWSpzjMY7FnIKMzn7zCFQAzrzN6fujVS2uoGceUJmRHQ/viewform" target="_blank" rel="noopener noreferrer">OPEN RSVP FORM <span aria-hidden="true">↗</span></a>
-          <p class="form-status">Individual replies are collected in the hosts’ private Google Sheet and are not displayed on this website.</p>
-        </div>
+        <form class="rsvp-form" method="post" aria-describedby="form-status">
+          <label for="guest-name">Your Name <em aria-hidden="true">*</em></label>
+          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Full name" required>
+
+          <label for="guest-contact">Email <em aria-hidden="true">*</em></label>
+          <input id="guest-contact" name="contact" type="email" autocomplete="email" maxlength="240" placeholder="Email address" required>
+
+          <fieldset>
+            <legend>Will you be able to attend? <em>*</em></legend>
+            <div class="choice-row">
+              <label class="choice"><input type="radio" name="attendance" value="yes" required><span>Joyfully accepts</span></label>
+              <label class="choice"><input type="radio" name="attendance" value="no"><span>Regretfully declines</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-attendance-details>
+            <legend>Number of guests, including you <em aria-hidden="true">*</em></legend>
+            <div class="choice-row">
+              <select id="guest-count" name="guest_count" required>
+                <option value="" selected disabled>Select a number</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div data-attendance-details>
+            <label for="additional-guests">Additional guest names <em aria-hidden="true" data-additional-guest-required-mark hidden>*</em> <small>(required for parties of 2+)</small></label>
+            <textarea id="additional-guests" name="additional_guests" rows="3" maxlength="1000" placeholder="List names of guests joining you"></textarea>
+          </div>
+
+          <label for="guest-notes">Notes <small>(optional)</small></label>
+          <textarea id="guest-notes" name="notes" rows="3" maxlength="2000" placeholder="Share anything we should know"></textarea>
+
+          <button type="submit" class="submit-button" disabled>SEND RSVP <span aria-hidden="true">↗</span></button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true">RSVP submissions will be available once the Go API address is configured.</p>
+        </form>
       </section>
     </main>
 

@@ -1,0 +1,24 @@
+/* Integrated RSVP form styles. */
+.rsvp-form { display: grid; gap: .5rem; }
+.rsvp-form > label, .rsvp-form legend, .rsvp-form div[data-attendance-details] > label { color: var(--ink); font-size: .6875rem; font-weight: 600; }
+.rsvp-form em { color: var(--rose); font-style: normal; }
+.rsvp-form label small { color: var(--muted); font-weight: 400; }
+.rsvp-form > input, .rsvp-form textarea, .rsvp-form select { width: 100%; padding: .75rem .8125rem; border: 1px solid var(--line); border-radius: 0; color: var(--ink); background: var(--white); font: .75rem var(--sans); }
+.rsvp-form > input::placeholder, .rsvp-form textarea::placeholder { color: #a49a91; }
+.rsvp-form fieldset { border: 0; margin: .3125rem 0 .125rem; padding: 0; }
+.rsvp-form legend { margin-bottom: .5625rem; }
+.choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.choice { cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice span { min-height: 2.5625rem; padding: .625rem .75rem; display: flex; align-items: center; border: 1px solid var(--line); background: var(--white); color: #615952; font-size: .625rem; transition: border .15s, background .15s; }
+.choice input:checked + span { border-color: var(--rose); background: var(--rose-light); color: var(--ink); }
+.choice input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
+.rsvp-form textarea { resize: vertical; min-height: 4.75rem; }
+.submit-button { min-height: 2.9375rem; margin-top: .4375rem; padding: 0 .9375rem; display: flex; align-items: center; justify-content: space-between; border: 0; background: var(--ink); color: white; font: 650 .5rem var(--sans); letter-spacing: .13em; cursor: pointer; }
+.submit-button span { font-size: .875rem; }
+.submit-button:disabled { cursor: not-allowed; background: #b3aaa1; }
+.rsvp-form [hidden] { display: none; }
+@media (max-width: 760px) {
+  .choice-row { gap: .4375rem; }
+  .choice span { padding: .5625rem .625rem; font-size: .5625rem; }
+}
